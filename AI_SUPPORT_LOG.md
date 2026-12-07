@@ -1,4 +1,32 @@
-# AI Log
+# AI Support Log
+
+**Công cụ AI đã dùng**
+- **Chat Trợ lý:** Claude (Claude Code, Opus 5.5). Soạn tài liệu, dataset, rubric, validator, bản nháp phân tích. Không đóng vai App, không chấm điểm cuối.
+- **Chat App:** ChatGPT GPT-4o. Chỉ nhận system prompt + `current_date` + input, không thấy đáp án.
+- **Chat Giám khảo:** ChatGPT GPT-4o, chat riêng. Nhận output App + ground truth + rubric, chỉ chấm `reply`.
+
+## 1. Ai làm gì, kiểm lại thế nào
+
+| Việc | AI hay bạn? | Kiểm lại thế nào |
+|------|-------------|------------------|
+| Chọn bài toán (bài A), chọn 3 chat tách vai | Bạn | — |
+| Đặc tả task `1-task.md` (7 trường, ràng buộc, 12 edge case, quy tắc thời gian T1–T10) | AI soạn, bạn chốt | Đối chiếu đề bài A; tự tính lại ngày ở E2/E6/E7; chốt các [GIẢ ĐỊNH] T4, T5, T10, luật injection, luật S1 |
+| Sinh 24 ca + ground truth | AI | Bạn tự giải 24/24 ca (che đáp án), không lệch. Script của AI phát hiện **TC18 ghi ngày về vào nhầm `vehicle_type`**, đã sửa. Thắng kiểm chéo 5 ca (TC06, TC09, TC12, TC16, TC22), không bất đồng |
+| Chốt 4 ca NEEDS_REVIEW (TC12, TC16, TC20, TC22) | Bạn (AI đề xuất phương án) | Ghi quyết định + lý do vào `2-dataset-review.md` §6 |
+| Đề xuất rubric C0–C5, CF1–CF4, quality bar, luật quyết định | AI | Bạn chạy vibe check 5 ca trên GPT-4o → phát hiện C3 cho ca READY còn mơ hồ (V2), làm rõ trước khi commit; giữ nguyên ground truth TC22 dù App làm khác (không dời cột gôn) |
+| Chốt ngưỡng và luật quyết định | Bạn | **Commit rubric `4df4642` trước khi có `results/v1.csv`** (xem `git log`) |
+| Validator `scripts/validate.py` (chấm luật, regex CF, so sánh v1/v2) | AI | AI kiểm bằng output giả có cài lỗi. Quá trình kiểm bắt được lỗi của chính validator: không hiện lỗi R1, nhận nhầm phương án thay thế TC22, báo "đủ tin cậy" khi 7/8 nhưng lệch critical. Đã sửa hết trước khi chạy thật |
+| Chạy App v1 / v2 (3 lô × 8 ca + lô ca mới) | Bạn | Cùng model GPT-4o, mỗi lô một chat mới; prompt v2 commit trước khi chạy (`d358c73`) |
+| Làm sạch output trước khi chấm | AI | Chỉ sửa định dạng (dấu `\` do copy, dấu cách thừa TC10 ở v2, header lặp); bản gốc giữ ở `results/*-raw.md`; ghi trong `5-decision.md` §1 |
+| Chấm `reply` (C3–C5) | AI Giám khảo (GPT-4o) | Bạn chấm tay 8 ca trước khi xem điểm Giám khảo. **Bạn chấm nhầm thang 0/1** thay vì 0–2; AI đề xuất quy đổi, bạn duyệt → khớp 8/8 (ghi rõ là không hoàn toàn độc lập, bản gốc `results/v1-human-original.csv`) |
+| Xác nhận critical failure | Bạn | Đọc lại cờ CF: xác nhận TC09 là CF1 (`results/v1-cf-review.csv`) |
+| Phát hiện Giám khảo chấm C5 không nhất quán giữa v1 và v2 | AI phát hiện, bạn duyệt | Đặt reply v1/v2 cạnh nhau cho 6 ca bị trừ C5: 5/6 tương đương → do phép đo, không phải App (`5-decision.md` §2.4) |
+| Phân tích lỗi `4-analysis.md` (3 nhóm lỗi, giả thuyết) | AI viết nháp | Bạn đọc lại ca đại diện + ca đối chứng của từng nhóm; kiểm tay 5 ca ngẫu nhiên (TC05, TC07, TC12, TC16, TC19) |
+| Chọn thay đổi cho v2 (A + B, hoãn C) | AI xếp hạng, bạn chọn | Bảng xếp hạng nghiêm trọng / tác động / công sức / bằng chứng trong `5-decision.md` §1 |
+| Quyết định Iterate (v2 làm bản nền) | Bạn | Áp dụng luật rubric §9 theo thứ tự: CF → regression → quality bar |
+| Thêm 6 ca regression (TC25–TC30, dataset v1.2) | AI đề xuất, bạn duyệt | Kiểm thứ trong tuần; đưa ground truth qua validator → 0 lỗi |
+
+## 2. Nhật ký chi tiết từng lần dùng AI
 
 | # | Bước | Mục tiêu | Ngữ cảnh đưa cho AI | AI tạo ra | Quyết định của người | Cách xác minh |
 |---|------|----------|---------------------|-----------|----------------------|---------------|
@@ -10,4 +38,4 @@
 | 6 | Chặng 4 – Run & Error analysis | Chấm v1 và viết 4-analysis.md | `results/v1-raw.md` (output GPT-4o), `results/v1-human-original.csv`, output Giám khảo | Làm sạch định dạng → `results/v1.csv`, `results/v1-judge.csv`; đề xuất quy đổi thang chấm tay 0/1 → 0–2 (TC09, TC15 có giải thích); chạy validator; bản nháp `4-analysis.md` (3 nhóm lỗi, kết luận Iterate) | Duyệt quy đổi thang chấm tay; xác nhận TC09 là CF1. xác nhận 5 ca kiểm tay và 3 nhóm lỗi | Validator + Giám khảo khớp 8/8 (sau quy đổi, ghi rõ giới hạn); người đọc lại ca đại diện của 3 nhóm lỗi và 5 ca kiểm tay |
 | 7 | Chặng 5 – Improve (chuẩn bị v2) | Chọn thay đổi, viết prompt v2, mở rộng dataset | `4-analysis.md`, đề chặng 5, prompt v1 | Bảng xếp hạng 3 thay đổi → chọn A + B; `prompts/app-v2.md` (2 câu thêm, phần còn lại giữ nguyên), `prompts/app-v2-batches.md` (lô 1–3 giống v1 + lô 4 ca mới), dataset v1.1 (TC25–TC28), validator `--ids-from` + so sánh theo ca, khung `5-decision.md` | đồng ý chọn A+B, hoãn C; duyệt 4 ca mới | Script kiểm lô 1–3 giống hệt v1; v1 chấm lại trên dataset 28 ca cho số liệu y hệt; thử so sánh với v2 giả có cài 1 ca suy giảm → phân loại đúng và gợi ý REVERT; ground truth 4 ca mới qua validator 0 lỗi |
 | 8 | Chặng 5 – Re-measure & Decide | Chấm v2, so với v1, viết 5-decision.md | `results/v2-raw.md`, `v2-new-raw.md`, output Giám khảo v2 | Làm sạch định dạng (dấu `\`, TC10 dấu cách, file judge ca mới chứa 28 dòng); chạy so sánh `--baseline`; phát hiện Giám khảo chấm C5 không nhất quán (5/6 reply tương đương v1 nhưng bị trừ); bản nháp `5-decision.md`: Iterate, v2 làm bản nền | Duyệt `5-decision.md`: đồng ý Iterate với v2 làm bản nền; duyệt 2 ca đề xuất → dataset v1.2 (TC29, TC30); giữ luật regression hiện tại cho v2, xem xét siết ở rubric v1.1 cho vòng sau | Đặt reply v1/v2 cạnh nhau cho 6 ca bị trừ C5; kiểm điểm TC01–24 trong file judge ca mới trùng `v2-judge.csv`; người đọc lại output TC17, TC20 |
-| 9 | Chặng 5 – Mở rộng dataset v1.2 | Thêm 2 ca đã được duyệt, dọn AI log | `5-decision.md` §5, `ai-log.md` | TC29 (hỏi giá kèm đủ thông tin → READY), TC30 (INVALID có số vé rõ → giữ `num_tickets`); cập nhật `2-dataset-review.md` §10, `5-decision.md` §5; viết lại các ô "Quyết định của người" còn để mẫu theo quyết định đã đưa ra trong quá trình làm | Duyệt 2 ca và nội dung các ô AI log | Thứ trong tuần của ngày mới; ground truth TC29–TC30 qua validator 0 lỗi |
+| 9 | Chặng 5 – Mở rộng dataset v1.2 | Thêm 2 ca đã được duyệt, dọn AI log | `5-decision.md` §5, `AI_SUPPORT_LOG.md` | TC29 (hỏi giá kèm đủ thông tin → READY), TC30 (INVALID có số vé rõ → giữ `num_tickets`); cập nhật `2-dataset-review.md` §10, `5-decision.md` §5; viết lại các ô "Quyết định của người" còn để mẫu theo quyết định đã đưa ra trong quá trình làm | Duyệt 2 ca và nội dung các ô AI log | Thứ trong tuần của ngày mới; ground truth TC29–TC30 qua validator 0 lỗi |

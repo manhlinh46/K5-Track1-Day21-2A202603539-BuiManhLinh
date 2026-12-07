@@ -109,7 +109,8 @@ def load_outputs_csv(text):
     text = re.sub(r"^```\w*\s*|\s*```\s*$", "", text.strip())
     rows = list(csv.reader(io.StringIO(text)))
     header = [h.strip() for h in rows[0]]
-    problems = [] if header == CSV_COLS else [f"header lệch: {header}"]
+    # Cho phép cột thừa phía sau (VD cột điểm gộp vào results/v1.csv), chỉ báo lỗi khi thiếu/sai thứ tự cột output
+    problems = [] if header[:len(CSV_COLS)] == CSV_COLS else [f"header lệch: {header}"]
     out = {}
     for ln, row in enumerate(rows[1:], start=2):
         if not any(c.strip() for c in row):
