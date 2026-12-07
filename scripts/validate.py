@@ -428,7 +428,49 @@ def judge_trusted(agree_rows):
     return k >= 6 and len(agree_rows) >= 8 and not cf_mismatch, k, cf_mismatch
 
 
-def build_report(res, m, bars_result, has_judge, agree_rows, merge_problems, cf_changes):
+def to_int(v):
+    return int(v) if str(v).strip().lstrip("-").isdigit() else None
+
+
+def compare_cases(res, base):
+    """So từng ca với baseline. Trả về list (id, nhóm, chi tiết)."""
+    out = []
+    keys = ("c1", "c2", "c3", "c4", "c5")
+    for r in res:
+        b = base.get(r["id"])
+        if not b:
+            continue
+        diffs = []
+        tot_new = tot_old = 0
+        for k in keys:
+            n, o = to_int(r[k]), to_int(b.get(k, ""))
+            if n is None or o is None:
+                continue
+            tot_new += n
+            tot_old += o
+            if n != o:
+                diffs.append(f"{k.upper()} {o}→{n}")
+        pn, po = int(r["case_pass"]), to_int(b.get("case_pass", "")) or 0
+        cf_n, cf_o = r["cf_final"], b.get("cf_final", "")
+        if cf_n != cf_o:
+            diffs.append(f"CF {cf_o or 'none'}→{cf_n or 'none'}")
+        if po != pn:
+            diffs.append(f"ca đạt {po}→{pn}")
+        if (cf_n and not cf_o) or (po and not pn) or tot_new < tot_old:
+            group = "suy giảm"
+        elif (cf_o and not cf_n) or (pn and not po) or tot_new > tot_old:
+            group = "cải thiện"
+        elif cf_n and cf_o:
+            group = "CF vẫn còn"
+        elif not pn:
+            group = "vẫn không đạt"
+        else:
+            continue
+        out.append((r["id"], group, ", ".join(diffs) or "không đổi điểm"))
+    return out
+
+
+def build_report(res, m, bars_result, has_judge, agree_rows, merge_problems, cf_changes, cmp=None):
     L = ["# Báo cáo tự động — sinh bởi scripts/validate.py", ""]
     if merge_problems:
         L += ["## Vấn đề khi ghép kết quả", ""] + [f"- {p}" for p in merge_problems] + [""]
@@ -472,6 +514,18 @@ def build_report(res, m, bars_result, has_judge, agree_rows, merge_problems, cf_
         L += ["", "## Người xác nhận cờ CF", "", "| Ca | Cờ tự động | Sau xác nhận | Ghi chú |", "|---|---|---|---|"]
         L += [f"| {a} | {b or 'none'} | {c or 'none'} | {d} |" for a, b, c, d in cf_changes]
 
+    if cmp:
+        bm, case_rows, verdict = cmp
+        L += ["", "## So sánh với baseline", "", "| Chỉ số | Baseline | Bản này | Thay đổi |", "|---|---|---|---|"]
+        for key, _, _, label in BARS:
+            if key in m and key in bm:
+                L.append(f"| {label} | {bm[key]:.2f} | {m[key]:.2f} | {m[key] - bm[key]:+.2f} |")
+        L += ["", f"Kết luận regression: {verdict}", "", "| Ca | Nhóm | Thay đổi |", "|---|---|---|"]
+        order = {"suy giảm": 0, "CF vẫn còn": 1, "cải thiện": 2, "vẫn không đạt": 3}
+        L += [f"| {cid} | {g} | {d} |" for cid, g, d in sorted(case_rows, key=lambda x: (order[x[1]], x[0]))]
+        if not case_rows:
+            L.append("| — | — | Không ca nào thay đổi |")
+
     if agree_rows:
         trusted, k, cfm = judge_trusted(agree_rows)
         L += ["", f"## Độ khớp người – Giám khảo: {k}/{len(agree_rows)}", "",
@@ -494,12 +548,17 @@ def main():
     ap.add_argument("--cf-review", help="CSV người xác nhận CF: id,cf_final,note (cf_final = mã CF hoặc none)")
     ap.add_argument("--report", help="Ghi báo cáo markdown")
     ap.add_argument("--baseline", help="scores.csv của bản trước để kiểm regression")
+    ap.add_argument("--ids-from", help="Chỉ chấm các id có trong file outputs này (VD results/v1.csv) "
+                                       "để so sánh công bằng khi dataset đã thêm ca mới")
     ap.add_argument("--only-present", action="store_true",
                     help="Chỉ chấm các ca có trong outputs (vibe check / chạy thử một phần)")
     a = ap.parse_args()
 
     rows = load_dataset(a.dataset)
     outputs, merge_problems = load_outputs(a.outputs)
+    if a.ids_from:
+        keep = set(load_outputs(a.ids_from)[0])
+        rows = [r for r in rows if r["id"] in keep]
     ds_ids = [r["id"] for r in rows]
     if a.only_present:
         rows = [r for r in rows if r["id"] in outputs]
@@ -583,13 +642,13 @@ def main():
         for cid, d, ok, _ in agree_rows:
             print(f"  {'✓' if ok else '✗'} {cid}: {d}")
 
-    regress = False
+    regress, cmp = False, None
     if a.baseline:
         base = {r["id"]: r for r in csv.DictReader(open(a.baseline, encoding="utf-8-sig"))}
         for b in base.values():
             b.setdefault("cf_final", b.get("cf_all", ""))
         new_cf = [r["id"] for r in res if r["cf_final"] and not base.get(r["id"], {}).get("cf_final")]
-        bm = summarize(list(base.values()), False)
+        bm = summarize(list(base.values()), any(b.get("c3", "") != "" for b in base.values()))
         print("\nRegression so với baseline:")
         print(f"  Ca mới có CF: {new_cf or 'không'}")
         regress = bool(new_cf)
@@ -598,10 +657,16 @@ def main():
             bad = m[key] - bm[key] < -one_case
             regress |= bad
             print(f"  {'[GIẢM]' if bad else '      '} {label}: {bm[key]:.2f} → {m[key]:.2f}")
+        case_rows = compare_cases(res, base)
+        print("  Theo ca:")
+        for cid, g, d in case_rows:
+            print(f"    {cid:5} [{g}] {d}")
+        verdict = "CÓ regression vượt ngưỡng (rubric §8)" if regress else "không có regression vượt ngưỡng"
+        cmp = (bm, case_rows, verdict)
 
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
-            f.write(build_report(res, m, bars_result, has_judge, agree_rows, merge_problems, cf_changes))
+            f.write(build_report(res, m, bars_result, has_judge, agree_rows, merge_problems, cf_changes, cmp))
         print("\nĐã ghi", a.report)
 
     print("\nGợi ý quyết định (người chốt sau khi xác nhận CF):", end=" ")

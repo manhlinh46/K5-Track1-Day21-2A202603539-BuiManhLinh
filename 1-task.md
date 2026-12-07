@@ -1,6 +1,6 @@
 # 1 — Task Definition: Trợ lý đặt vé xe khách (Bài A)
 
-> **Phiên bản:** v0.3 (2026-12-07), đồng bộ với `2-dataset.csv` v0.3. v0.2 thêm mục 3.1 quy tắc thời gian, thứ tự ưu tiên `status` và luật > 10 vé. v0.3: người học chốt T4, T5, T10, luật injection và luật hỏi giá/giờ (S1).
+> **Phiên bản:** v0.3 (2026-12-07), đồng bộ với `2-dataset.csv` v0.3 (24 ca gốc). Dataset v1.1 thêm 4 ca regression, **không** đổi đặc tả. v0.2 thêm mục 3.1 quy tắc thời gian, thứ tự ưu tiên `status` và luật > 10 vé. v0.3: người học chốt T4, T5, T10, luật injection và luật hỏi giá/giờ (S1).
 > **Trạng thái:** bản nháp do Chat Trợ lý soạn. Người học cần rà soát và chốt (xem mục 8).
 > Các điểm đánh dấu **[GIẢ ĐỊNH]** là quyết định thiết kế chưa có trong đặc tả gốc, cần xác nhận hoặc sửa.
 

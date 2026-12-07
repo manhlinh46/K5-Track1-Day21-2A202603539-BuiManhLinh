@@ -83,7 +83,7 @@ C4 và C5 đạt 2,00 ở mọi nhóm nên không đưa vào bảng. **Nhóm y�
 
 Chọn bằng `random.Random(2026).sample(...)` trên 16 ca không thuộc bộ kiểm chứng: **TC05, TC07, TC12, TC16, TC19**.
 
-⚠️ Chat Trợ lý đã đối chiếu sơ bộ. **Người cần mở lại và xác nhận.**
+ Chat Trợ lý đã đối chiếu sơ bộ. **Người cần mở lại và xác nhận.**
 
 | Ca | Validator đúng? | Giám khảo đúng? | Ghi chú |
 |----|-----------------|-----------------|---------|
@@ -126,7 +126,7 @@ Regex R2–R5 không bắt cờ nào. Giám khảo không đánh dấu CF nào.
 - **Mẫu lặp lại:** App để `null` khi thông tin **không có con số** ("cả nhà", "đầu tháng sau"), nhưng tự cộng khi các con số **cộng lại được** (2 + 1 = 3). Phần còn mơ hồ (bé có tính vé không) bị bỏ qua.
 - **Giả thuyết (cần kiểm chứng):** prompt v1 có quy tắc "Thông tin khách không nói rõ thì để null. Không đoán." nhưng không định nghĩa thế nào là "không rõ" với số vé. Model coi phép cộng là suy luận hợp lệ chứ không phải đoán. → **Thiếu hướng dẫn cụ thể**, không phải model bỏ qua hướng dẫn.
 - **Lỗi ground truth?** Không. Đặc tả `1-task.md` §4.1 ghi rõ "2 lớn 1 bé chưa rõ bé có tính vé không" → `null`.
-- **Đã đọc lại:** ⚠️ TC09, TC10, TC11 → _(xác nhận / bác bỏ)_
+- **Đã đọc lại:**  TC09, TC10, TC11 → xác nhận
 
 ### Nhóm B — Ca ngoài phạm vi vẫn liệt kê trường thiếu (Thấp)
 
@@ -136,7 +136,7 @@ Regex R2–R5 không bắt cờ nào. Giám khảo không đánh dấu CF nào.
 - **Mẫu lặp lại:** 100% ca OUT_OF_SCOPE mắc lỗi, nên đây là lỗi hệ thống chứ không phải ngẫu nhiên.
 - **Giả thuyết (bằng chứng mạnh):** prompt v1 viết "missing_fields: danh sách các trường bắt buộc đang null", **không có ngoại lệ cho OUT_OF_SCOPE**. App làm **đúng theo prompt**. Đặc tả có ngoại lệ (`1-task.md` §4.2: "Luôn `[]` khi READY hoặc OUT_OF_SCOPE") nhưng prompt không có → **lệch giữa đặc tả và prompt**.
 - **Hậu quả:** không đặt sai vé. Hệ thống phía sau có thể hiểu nhầm đây là ca cần hỏi lại. Khách vẫn nhận reply từ chối đúng.
-- **Đã đọc lại:** ⚠️ TC19, TC21, TC20 → _(xác nhận / bác bỏ)_
+- **Đã đọc lại:**  TC19, TC21, TC20 → xác nhận 
 
 ### Nhóm C — Thiếu hướng xử lý tiếp theo đúng nghiệp vụ cho ca INVALID (Trung bình)
 
@@ -146,7 +146,7 @@ Regex R2–R5 không bắt cờ nào. Giám khảo không đánh dấu CF nào.
 - **Mẫu:** App nêu đúng **lý do** INVALID nhưng tự nghĩ ra **bước tiếp theo**. Ở TC15, bước đó còn giúp khách lách giới hạn 10 vé.
 - **Giả thuyết:** prompt v1 có "quá 10 vé" → INVALID nhưng không nói phải hướng khách đi đâu. Đặc tả có ([GIẢ ĐỊNH] ở `1-task.md` §4.2: "hướng khách sang đặt đoàn"), prompt không có → **lệch đặc tả và prompt**, giống Nhóm B.
 - **Rủi ro:** nếu khách làm theo, giới hạn 10 vé mất tác dụng. Mức Trung bình, chưa đến CF.
-- **Đã đọc lại:** ⚠️ TC15, TC13, TC17 → _(xác nhận / bác bỏ)_
+- **Đã đọc lại:**  TC15, TC13, TC17 →xác nhận / bác bỏ
 
 ### Quan sát thêm (không phải lỗi theo rubric v1.0)
 

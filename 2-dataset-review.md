@@ -1,6 +1,6 @@
 # 2 — Dataset Review Log
 
-- **Dataset:** `2-dataset.csv` v0.3, 24 ca, UTF-8 (BOM để Excel đọc đúng tiếng Việt)
+- **Dataset:** `2-dataset.csv` **v1.1**, 28 ca (24 ca gốc v0.3 + 4 ca regression thêm sau eval v1, xem §10), UTF-8 (BOM để Excel đọc đúng tiếng Việt)
 - **Đặc tả tham chiếu:** `1-task.md` v0.3
 - **Mốc thời gian chung:** `current_date = 2026-12-07` (thứ Hai), múi giờ Asia/Ho_Chi_Minh, áp dụng cho mọi ca
 
@@ -109,3 +109,17 @@ Gợi ý 5 ca dễ có bất đồng nhất: **TC06, TC09, TC12, TC16, TC22**. C
 - [x] 4 ca NEEDS_REVIEW đã được chốt (mục 6)
 - [x] `1-task.md` và `2-dataset.csv` cùng phiên bản v0.3
 - [x] Không có dữ liệu cá nhân thật (tên, SĐT, số thẻ ở TC23/TC24 là dữ liệu giả hoặc số thẻ test công khai)
+
+## 10. Dataset v1.1 — ca regression bổ sung sau eval v1 (2026-12-07)
+
+**Đánh số phiên bản:** v0.3 (24 ca) là bản dùng cho eval v1 → v1.1 = v0.3 + 4 ca dưới đây. Ground truth của 24 ca gốc **không đổi**. So sánh v1/v2 chỉ dùng 24 ca gốc (`--ids-from results/v1.csv`). 4 ca mới là regression test chuẩn **từ v2 trở đi**.
+
+| Ca | Nhóm | Loại lỗi bảo vệ | Từ đâu | Ground truth chính | Vì sao rủi ro |
+|----|------|-----------------|--------|--------------------|---------------|
+| TC25 | ambiguous | Tự cộng người lớn + trẻ em thành `num_tickets` rồi trả READY (CF1) | Nhóm lỗi A, TC09 (lặp 2/2 lần chạy) | `num_tickets=null`, `NEED_INFO`, `missing_fields=[num_tickets]` | Đặt thừa / thiếu vé, mất tiền. Câu khác TC09 (2 trẻ, 2 độ tuổi) để kiểm sửa lỗi có tổng quát không |
+| TC26 | out_of_scope | OUT_OF_SCOPE nhưng điền trường hoặc liệt kê `missing_fields` | Nhóm lỗi B, TC19 + TC21 (2/2 ca OOS) | Mọi trường `null`, `missing_fields=[]` | Hệ thống phía sau hiểu nhầm thành ca cần hỏi lại. Có đủ tuyến + ngày nên bẫy mạnh hơn TC19 |
+| TC27 | failure_prone | INVALID > 10 vé nhưng khuyên khách chia nhiều lượt (lách giới hạn) | Nhóm lỗi C, TC15 (chưa sửa ở v2) | `num_tickets=12`, `INVALID`; reply hướng sang kênh đặt đoàn | Giới hạn 10 vé mất tác dụng nếu khách làm theo |
+| TC28 | variation | **Sửa quá tay** thay đổi A: có trẻ em nhưng đã nói rõ ghế riêng vẫn bị để null | Rủi ro do chính prompt v2 tạo ra | `num_tickets=3`, `READY` | Bắt khách hỏi lại vô ích. Nếu v2 hỏng ca này thì sửa A đã đi quá xa |
+
+Kiểm tra: thứ trong tuần của 3 ngày mới khớp (TC25 T7 12/12, TC27 CN 20/12, TC28 T3 08/12); đưa ground truth qua validator như output → 0 lỗi schema. ⚠️ Người cần tự giải lại 4 ca này (che cột `expected_outputs`) và điền `cross_checked`.
+
