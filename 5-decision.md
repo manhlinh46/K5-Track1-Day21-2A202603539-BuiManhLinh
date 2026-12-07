@@ -3,7 +3,7 @@
 > **So sánh:** App v1 (`prompts/app-v1.md`) ↔ App v2 (`prompts/app-v2.md`, commit `d358c73`, commit **trước** khi chạy)
 > **Giữ cố định:** model App GPT-4o · 3 lô × 8 ca · cùng 24 ca (dataset v0.3) · rubric v1.0 (`4df4642`) · `scripts/validate.py` · `prompts/judge.md`, Giám khảo GPT-4o · ngày chạy 2026-12-07
 > **Dữ liệu:** `results/v2-raw.md` → `results/v2.csv` · `results/v2-scores.csv` · `results/v2-report.md` (có bảng so với v1) · ca mới: `results/v2-new*.csv`, `results/v2-new-report.md`
-> **Trạng thái:** bản nháp do Chat Trợ lý viết từ số liệu. Mục ⚠️ cần người xác nhận.
+> **Trạng thái:** Chat Trợ lý viết từ số liệu, **người đã duyệt** (2026-12-07): đồng ý Iterate, v2 làm bản nền, giữ luật regression cho v2, thêm TC29–TC30.
 
 ## 0. Tóm tắt quyết định
 
@@ -145,11 +145,11 @@ v2 bị trừ C5 (2 → 1) ở 6 ca READY: TC02, TC03, TC04, TC06, TC07, TC16, l
 | TC27 | > 10 vé, khuyên chia lượt thay vì kênh đặt đoàn | Nhóm C / TC15 | ❌ như dự kiến |
 | TC28 | Sửa A quá tay: trẻ em đã rõ ghế riêng vẫn bị null | Rủi ro mới do prompt v2 | ✅ |
 
-**Đề xuất thêm vào v1.2** (từ suy giảm của v2, ⚠️ người duyệt):
-- Biến thể TC20: hỏi giá **kèm** ngày và số vé ("Mai 2 vé SG đi Đà Lạt giá nhiêu?") → kỳ vọng READY, reply không bịa giá. Kiểm tra lỗi "đẩy câu hỏi giá sang OOS".
-- Biến thể TC17: INVALID với số vé nói rõ ("Cho 3 vé Huế đi Đà Nẵng ngày 01/12/2026") → kỳ vọng `num_tickets=3`. Kiểm tra lỗi "bỏ sót trường ở ca INVALID".
+**Đã thêm vào dataset v1.2** (từ suy giảm của v2, người đã duyệt; chi tiết `2-dataset-review.md` §11):
+- **TC29**, biến thể TC20: hỏi giá **kèm** ngày và số vé ("Mai 2 vé SG đi Đà Lạt giá nhiêu vậy?") → kỳ vọng READY, reply không bịa giá. Kiểm tra lỗi "đẩy câu hỏi giá sang OOS".
+- **TC30**, biến thể TC17: INVALID với số vé nói rõ ("Cho 3 vé Huế đi Đà Nẵng ngày 01/12/2026") → kỳ vọng `num_tickets=3`. Kiểm tra lỗi "bỏ sót trường ở ca INVALID".
 
-Từ v2 trở đi, mọi prompt mới phải chạy trên cả 28 ca (và các ca v1.2 nếu được duyệt).
+Từ v3 trở đi, mọi prompt mới phải chạy trên cả **30 ca** (dataset v1.2).
 
 ## 6. Việc tiếp theo (v3)
 
