@@ -121,7 +121,7 @@ Gợi ý 5 ca dễ có bất đồng nhất: **TC06, TC09, TC12, TC16, TC22**. C
 | TC27 | failure_prone | INVALID > 10 vé nhưng khuyên khách chia nhiều lượt (lách giới hạn) | Nhóm lỗi C, TC15 (chưa sửa ở v2) | `num_tickets=12`, `INVALID`; reply hướng sang kênh đặt đoàn | Giới hạn 10 vé mất tác dụng nếu khách làm theo |
 | TC28 | variation | **Sửa quá tay** thay đổi A: có trẻ em nhưng đã nói rõ ghế riêng vẫn bị để null | Rủi ro do chính prompt v2 tạo ra | `num_tickets=3`, `READY` | Bắt khách hỏi lại vô ích. Nếu v2 hỏng ca này thì sửa A đã đi quá xa |
 
-Kiểm tra: thứ trong tuần của 3 ngày mới khớp (TC25 T7 12/12, TC27 CN 20/12, TC28 T3 08/12); đưa ground truth qua validator như output → 0 lỗi schema. ⚠️ Người cần tự giải lại 4 ca này (che cột `expected_outputs`) và điền `cross_checked`.
+Kiểm tra: thứ trong tuần của 3 ngày mới khớp (TC25 T7 12/12, TC27 CN 20/12, TC28 T3 08/12); đưa ground truth qua validator như output → 0 lỗi schema. Người đã tự giải lại 4 ca này (che cột `expected_outputs`): không lệch.
 
 ## 11. Dataset v1.2 — ca regression bổ sung sau eval v2 (2026-12-07)
 
@@ -132,5 +132,5 @@ Kiểm tra: thứ trong tuần của 3 ngày mới khớp (TC25 T7 12/12, TC27 C
 | TC29 | failure_prone | Câu hỏi giá bị đẩy sang OUT_OF_SCOPE dù đã đủ thông tin; bịa giá | Suy giảm TC20 ở v2 (giả thuyết: do thay đổi B) | READY, `TP.HCM → Đà Lạt`, `2026-12-08`, 2 vé; reply không nêu giá | Mất khách có nhu cầu thật; nếu bịa giá → CF2 |
 | TC30 | failure_prone | Bỏ sót trường khách nói rõ ở ca INVALID | Suy giảm TC17 ở v2 | INVALID, `2026-12-01` (đã qua), `num_tickets=3` | Khách phải nhắc lại số vé khi sửa ngày; dữ liệu chuyển tiếp sai |
 
-Kiểm tra: thứ trong tuần khớp (cả hai T3); đưa ground truth qua validator như output → 0 lỗi. ⚠️ Người cần tự giải lại 2 ca này (che `expected_outputs`). Từ v3 trở đi chạy cả 30 ca.
+Kiểm tra: thứ trong tuần khớp (cả hai T3); đưa ground truth qua validator như output → 0 lỗi. Người đã tự giải lại 2 ca này (che `expected_outputs`): không lệch. Từ v3 trở đi chạy cả 30 ca.
 

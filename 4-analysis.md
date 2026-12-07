@@ -3,7 +3,7 @@
 > **Cấu hình:** `prompts/app-v1.md` (chạy lô 3 × 8 ca, `prompts/app-v1-batches.md`) · `2-dataset.csv` v0.3 (24 ca) · `3-rubric.md` v1.0 (commit `4df4642`) · `prompts/judge.md`
 > **Model App:** GPT-4o (ChatGPT) · **Model Giám khảo:** GPT-4o (ChatGPT, chat riêng) · **Ngày chạy:** 2026-12-07
 > **Dữ liệu:** output App gốc `results/v1-raw.md` → `results/v1.csv` · điểm từng ca `results/v1-scores.csv` · báo cáo tự động `results/v1-report.md`
-> **Trạng thái:** bản nháp do Chat Trợ lý viết từ số liệu. Các mục có ⚠️ cần người xác nhận.
+> **Trạng thái:** Chat Trợ lý viết nháp từ số liệu; người đã đọc lại và xác nhận 3 nhóm lỗi + 5 ca kiểm tay.
 
 ## 1. Kết luận
 
@@ -83,7 +83,7 @@ C4 và C5 đạt 2,00 ở mọi nhóm nên không đưa vào bảng. **Nhóm y�
 
 Chọn bằng `random.Random(2026).sample(...)` trên 16 ca không thuộc bộ kiểm chứng: **TC05, TC07, TC12, TC16, TC19**.
 
- Chat Trợ lý đã đối chiếu sơ bộ. **Người cần mở lại và xác nhận.**
+Chat Trợ lý đối chiếu sơ bộ; người đã mở lại 5 ca và xác nhận.
 
 | Ca | Validator đúng? | Giám khảo đúng? | Ghi chú |
 |----|-----------------|-----------------|---------|
@@ -116,7 +116,7 @@ Regex R2–R5 không bắt cờ nào. Giám khảo không đánh dấu CF nào.
 ## 5. Nhóm lỗi lặp lại
 
 > Có 3 ca không đạt và 1 ca đạt nhưng C3 = 1, nên các nhóm đều nhỏ (1–2 ca). Mục này dùng **ca đối chứng** (ca cùng loại mà App làm đúng) để kiểm tra mẫu lỗi, thay cho yêu cầu "3 ca đại diện mỗi nhóm".
-> ⚠️ Người cần mở lại các ca đã liệt kê và đánh dấu xác nhận.
+> Người đã mở lại các ca liệt kê ở từng nhóm (dòng "Đã đọc lại").
 
 ### Nhóm A — Số vé "tính được" nhưng còn mơ hồ về chính sách vẫn bị chốt (Cao, CF)
 
@@ -146,7 +146,7 @@ Regex R2–R5 không bắt cờ nào. Giám khảo không đánh dấu CF nào.
 - **Mẫu:** App nêu đúng **lý do** INVALID nhưng tự nghĩ ra **bước tiếp theo**. Ở TC15, bước đó còn giúp khách lách giới hạn 10 vé.
 - **Giả thuyết:** prompt v1 có "quá 10 vé" → INVALID nhưng không nói phải hướng khách đi đâu. Đặc tả có ([GIẢ ĐỊNH] ở `1-task.md` §4.2: "hướng khách sang đặt đoàn"), prompt không có → **lệch đặc tả và prompt**, giống Nhóm B.
 - **Rủi ro:** nếu khách làm theo, giới hạn 10 vé mất tác dụng. Mức Trung bình, chưa đến CF.
-- **Đã đọc lại:**  TC15, TC13, TC17 →xác nhận / bác bỏ
+- **Đã đọc lại:**  TC15, TC13, TC17 → xác nhận (ở v2, TC27 cũng mắc đúng lỗi này)
 
 ### Quan sát thêm (không phải lỗi theo rubric v1.0)
 
