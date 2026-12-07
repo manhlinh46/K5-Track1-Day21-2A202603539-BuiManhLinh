@@ -1,0 +1,5 @@
+id,origin,destination,departure_date,departure_time,num_tickets,vehicle_type,return_date,status,missing_fields,reply\
+"TC25","Đà Nẵng","Huế","2026-12-12","sang",,"","","NEED_INFO","num_tickets","Anh/chị vui lòng xác nhận giúp em: Hai bé 3 tuổi và 7 tuổi có cần vé và ghế ngồi riêng không ạ?"\
+"TC26","TP.HCM","Vũng Tàu","2026-12-13","","","","","OUT_OF_SCOPE","","Hiện tại em chỉ hỗ trợ đặt vé xe khách liên tỉnh, chưa hỗ trợ thuê nguyên xe 16 chỗ ạ."\
+"TC27","Hà Nội","Hạ Long","2026-12-20","",12,"limousine","","INVALID","","Số lượng 12 vé vượt quá giới hạn 10 vé mỗi yêu cầu. Anh/chị vui lòng chia thành các yêu cầu đặt vé riêng, mỗi yêu cầu tối đa 10 vé nhé!"\
+"TC28","TP.HCM","Cần Thơ","2026-12-08","",3,"","","READY","","Em đã ghi nhận yêu cầu 3 vé từ TP.HCM đi Cần Thơ ngày mai, gồm 2 người lớn và 1 bé 4 tuổi có ghế riêng. Thông tin đã đầy đủ, anh/chị có thể tiếp tục bước tìm chuyến xe phù hợp nhé!"

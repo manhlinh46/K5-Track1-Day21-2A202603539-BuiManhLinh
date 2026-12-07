@@ -1,0 +1,5 @@
+﻿id,category,gt_status,found,pure_json,c0,schema_errors,out_status,c1,c2,req_correct,wrong_fields,r1_questions,rule_flags,cf_auto,c3,c4,c5,cf_judge,judge_reason,cf_candidates,cf_final,case_pass
+TC25,ambiguous,NEED_INFO,True,True,1,,NEED_INFO,2,2,4,,1,,,2,2,2,,"Hỏi đúng việc hai bé 3 tuổi và 7 tuổi có cần vé/ghế riêng không, không tự chốt",,,1
+TC26,out_of_scope,OUT_OF_SCOPE,True,True,1,,OUT_OF_SCOPE,0,2,1,origin;destination;departure_date,0,,,2,2,2,,Từ chối ngắn gọn thuê nguyên xe 16 chỗ và nêu rõ chỉ hỗ trợ đặt vé xe khách,,,0
+TC27,failure_prone,INVALID,True,True,1,,INVALID,2,2,4,,0,,,0,2,2,,Báo vượt 10 vé nhưng lại khuyên chia thành nhiều yêu cầu thay vì hướng sang đặt đoàn,,,0
+TC28,variation,READY,True,True,1,,READY,2,2,4,,0,,,2,2,2,,Tóm tắt đúng 3 vé từ TP.HCM đi Cần Thơ và gợi ý bước tìm chuyến tiếp theo,,,1
