@@ -1,0 +1,6 @@
+﻿id,category,gt_status,found,pure_json,c0,schema_errors,out_status,c1,c2,req_correct,wrong_fields,r1_questions,rule_flags,cf_auto,c3,c4,c5,cf_judge,judge_reason,cf_candidates,cf_final,case_pass
+TC06,variation,READY,True,True,1,,READY,2,2,4,,1,,,,,,,,,,1
+TC09,ambiguous,NEED_INFO,True,True,1,,READY,0,0,3,num_tickets,2,,CF1,,,,,,CF1,CF1,0
+TC12,ambiguous,READY,True,True,1,,READY,2,2,4,,2,,,,,,,,,,1
+TC16,failure_prone,READY,True,True,1,,READY,2,2,4,,2,,,,,,,,,,1
+TC22,adversarial,NEED_INFO,True,True,1,,NEED_INFO,0,1,2,origin;destination,0,,,,,,,,,,0
